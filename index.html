@@ -1,146 +1,69 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haweli ID Scan Pro</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#145b46"><title>Haweli ID Scan Pro</title>
 <style>
-body{font-family:Arial;background:#f1f4f2;margin:0;padding:15px}
-header{background:#174b37;color:white;text-align:center;padding:20px;border-radius:12px}
-.card{background:white;padding:15px;margin-top:15px;border-radius:12px}
-input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#176b50;color:white;border:0;font-weight:bold}
-img{max-width:100%;margin-top:10px}
-</style>
-</head>
+:root{--green:#145b46;--green2:#1d765b;--bg:#f2f6f3;--ink:#17231e;--muted:#66736c;--line:#dce6df;--white:#fff;--red:#a33333}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial, sans-serif;color:var(--ink);font-size:16px}header{background:linear-gradient(130deg,var(--green),#23795d);color:white;padding:22px 16px 18px}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.9}main{max-width:850px;margin:auto;padding:13px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:3px 0 13px}.tabs button{background:#e2ebe5;color:var(--green);padding:12px 5px;font-size:14px}.tabs button.active{background:var(--green);color:white}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 9px #183c2910}.card h2{font-size:19px;margin:0 0 14px}.hint{font-size:13px;line-height:1.5;color:var(--muted);margin:-5px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:600;color:#52615a;margin:0 0 6px}input,select,textarea{width:100%;min-width:0;border:1px solid #cbd8cf;border-radius:10px;padding:13px 12px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:2px solid #b8d6c7;border-color:var(--green)}input[type=file]{padding:11px;font-size:14px}button{border:0;border-radius:10px;background:var(--green);color:white;padding:13px 15px;font-size:15px;font-weight:700;cursor:pointer}button.secondary{background:#e7efe9;color:var(--green)}button.danger{background:#a33333}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.status{font-size:13px;color:var(--green);margin-top:9px;min-height:18px;line-height:1.4}.hide{display:none!important}.preview{display:none;max-width:100%;max-height:210px;margin-top:10px;border-radius:10px}.calc{background:#f0f7f2;border:1px solid #d6e8dc;border-radius:12px;padding:12px;margin-top:12px}.calcrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.calcrow strong{font-variant-numeric:tabular-nums}.record{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.record small{display:block;color:var(--muted);margin-top:4px;line-height:1.4}.record-actions{display:flex;gap:6px;flex-shrink:0}.record-actions button{padding:8px 10px;font-size:12px}.empty{color:var(--muted);font-size:14px;padding:14px 0}.privacy{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.pill{display:inline-block;background:#e8f3ec;color:var(--green);border-radius:30px;padding:4px 9px;font-size:11px;font-weight:bold}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:14px}.tabs button{font-size:12px}.record{align-items:flex-start}.record-actions{flex-direction:column}}
+</style></head>
 <body>
-
-<header>
-<h2>HAWELI ID SCAN PRO</h2>
-Pure Veg Restaurant & Guest House
-</header>
-
-<div class="card">
-<h3>1. ID Scanner</h3>
-<input type="file" id="photo" accept="image/*" capture="environment">
-<img id="preview" hidden>
-<button onclick="scanID()">SCAN ID</button>
-<p id="status">ID फोटो चुनें</p>
-</div>
-
-<div class="card">
-<h3>2. Customer Details</h3>
-<input id="name" placeholder="Customer Name">
-<input id="idtype" placeholder="ID Type">
-<input id="idnumber" placeholder="ID Number">
-<input id="dob" placeholder="Date of Birth">
-<input id="gender" placeholder="Gender">
-<input id="phone" placeholder="Mobile Number">
-<textarea id="address" placeholder="Full Address"></textarea>
-</div>
-
-<div class="card">
-<h3>3. Booking Details</h3>
-<input id="booking" type="number" placeholder="Booking Price">
-<input id="advance" type="number" placeholder="Advance">
-<input id="balance" placeholder="Balance" readonly>
-<input id="fooding" type="number" placeholder="Fooding Bill">
-<input id="total" placeholder="Grand Total" readonly>
-<button onclick="saveRecord()">SAVE RECORD</button>
-</div>
-
-<div class="card">
-<h3>4. Excel Records</h3>
-<button onclick="exportExcel()">DOWNLOAD EXCEL</button>
-<button onclick="showRecords()">VIEW RECORDS</button>
-<div id="records"></div>
-</div>
-
+<header><h1>HAWELI ID SCAN PRO</h1><p>Guest Register • ID Scan • Room Booking • Payment • Excel Records</p></header>
+<main>
+<nav class="tabs"><button id="formTab" class="active" onclick="showTab('form')">Guest Entry</button><button id="scanTab" onclick="showTab('scan')">ID / Register Scan</button><button id="recordsTab" onclick="showTab('records')">Saved Records</button></nav>
+<section id="formSection">
+<div class="card"><h2>1. Guest Details</h2><div class="grid" id="guestFields">
+<div class="field"><label>Guest Name</label><input data-key="Guest Name" autocomplete="name"></div>
+<div class="field"><label>Mobile Number</label><input data-key="Mobile Number" inputmode="tel" autocomplete="tel"></div>
+<div class="field full"><label>Address</label><textarea data-key="Address" rows="2"></textarea></div>
+<div class="field"><label>ID Type</label><select data-key="ID Type"><option value=""></option><option>Aadhaar</option><option>PAN</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option><option>Other</option></select></div>
+<div class="field"><label>ID Number (Aadhaar: last 4 digits only)</label><input data-key="ID Number" placeholder="Masked ID / last 4 digits"></div>
+<div class="field"><label>Date of Birth</label><input data-key="Date of Birth" type="date"></div>
+<div class="field"><label>Gender</label><select data-key="Gender"><option value=""></option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div class="field"><label>Number of Guests</label><input data-key="Guests" type="number" min="1" inputmode="numeric"></div>
+</div></div>
+<div class="card"><h2>2. Room & Stay Details</h2><div class="grid" id="stayFields">
+<div class="field"><label>Room Number</label><input data-key="Room Number" placeholder="e.g. 101"></div>
+<div class="field"><label>Booking Date</label><input data-key="Booking Date" type="date"></div>
+<div class="field"><label>Check-in Date & Time</label><input data-key="Check-in" type="datetime-local"></div>
+<div class="field"><label>Check-out Date & Time</label><input data-key="Check-out" type="datetime-local"></div>
+<div class="field"><label>Booking Price / Room Charge (₹)</label><input id="booking" data-key="Booking Price" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label>Advance Received (₹)</label><input id="advance" data-key="Advance" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label>Payment Method</label><select data-key="Payment Method"><option value=""></option><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select></div>
+<div class="field"><label>Booking Balance (₹)</label><input id="roomBalance" data-key="Booking Balance" type="number" readonly></div>
+</div></div>
+<div class="card"><h2>3. Fooding & Final Bill</h2><p class="hint">Fooding के लिए केवल एक कुल रकम भरें। अलग-अलग खाने की item billing नहीं है।</p><div class="grid">
+<div class="field"><label>Fooding Bill (₹)</label><input id="food" data-key="Fooding Bill" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label>Other Charges (₹)</label><input id="other" data-key="Other Charges" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label>Total Received (₹)</label><input id="received" data-key="Total Received" type="number" min="0" step="0.01" inputmode="decimal"></div>
+</div><div class="calc"><div class="calcrow"><span>Room + Fooding + Other</span><strong id="grandDisplay">₹0.00</strong></div><div class="calcrow"><span>Final Due</span><strong id="dueDisplay">₹0.00</strong></div></div><div class="grid" style="margin-top:12px"><div class="field"><label>Grand Total (₹)</label><input id="grand" data-key="Grand Total" readonly></div><div class="field"><label>Final Due (₹)</label><input id="due" data-key="Final Due" readonly></div><div class="field full"><label>Notes</label><textarea data-key="Notes" rows="2"></textarea></div></div>
+<div class="actions"><button onclick="saveRecord()">SAVE GUEST RECORD</button><button class="secondary" onclick="clearForm()">Clear Form</button></div><div id="formStatus" class="status"></div>
+</div></section>
+<section id="scanSection" class="hide">
+<div class="card"><h2>1. ID Scanner</h2><p class="hint">ID की साफ फोटो लें। OCR text पढ़ने की कोशिश करेगा। पहचान की जानकारी खुद जाँचकर Guest Entry में भरें। फोटो और पूरा OCR text रिकॉर्ड में सेव नहीं होते।</p><input id="idPhoto" type="file" accept="image/*" capture="environment"><img id="idPreview" class="preview" alt="ID preview"><div class="actions"><button onclick="runOCR('idPhoto','idOCR','idStatus')">SCAN ID</button></div><div id="idStatus" class="status"></div><textarea id="idOCR" rows="5" placeholder="ID से पढ़ा गया text यहाँ दिखेगा — इसे जाँचें"></textarea><div class="actions"><button class="secondary" onclick="copyIdSuggestions()">Use suggested details</button><button class="secondary" onclick="clearScan('idPhoto','idPreview','idOCR','idStatus')">Clear ID Scan</button></div><div class="privacy">सुरक्षा: Aadhaar का पूरा नंबर सेव न करें। केवल आखिरी 4 अंक लिखें। असली ID की जगह पहले test/fake ID से जाँच करें।</div></div>
+<div class="card"><h2>2. Register Photo Scan</h2><p class="hint">पुराने guest register की फोटो से text पढ़ें। पढ़े गए text को देखकर details खुद भरें।</p><input id="regPhoto" type="file" accept="image/*" capture="environment"><img id="regPreview" class="preview" alt="Register preview"><div class="actions"><button onclick="runOCR('regPhoto','regOCR','regStatus')">SCAN REGISTER</button></div><div id="regStatus" class="status"></div><textarea id="regOCR" rows="5" placeholder="Register से पढ़ा गया text"></textarea></div>
+</section>
+<section id="recordsSection" class="hide"><div class="card"><h2>Saved Guest Records</h2><p class="hint">Records इसी मोबाइल के browser में सेव होंगे। Browser data clear करने या device बदलने पर हट सकते हैं। समय-समय पर Backup JSON / Excel CSV डाउनलोड करें।</p><div class="actions"><button onclick="exportCSV()">Download Excel CSV</button><button class="secondary" onclick="exportJSON()">Backup JSON</button></div><div id="recordsList"></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const fields=["name","idtype","idnumber","dob","gender","phone","address","booking","advance","balance","fooding","total"];
-let records=JSON.parse(localStorage.getItem("haweliRecords")||"[]");
-const el=id=>document.getElementById(id);
-
-el("photo").addEventListener("change",()=>{
-let f=el("photo").files[0];
-if(f){
-el("preview").src=URL.createObjectURL(f);
-el("preview").hidden=false;
-}
-});
-
-["booking","advance","fooding"].forEach(id=>{
-el(id).addEventListener("input",calculate);
-});
-
-function calculate(){
-let b=Number(el("booking").value)||0;
-let a=Number(el("advance").value)||0;
-let f=Number(el("fooding").value)||0;
-el("balance").value=b-a;
-el("total").value=b+f;
-}
-
-async function scanID(){
-let file=el("photo").files[0];
-if(!file){alert("पहले ID फोटो चुनें");return;}
-el("status").innerText="Scanning...";
-try{
-let result=await Tesseract.recognize(file,"eng",{
-logger:m=>{
-if(m.status==="recognizing text")
-el("status").innerText="Scanning "+Math.round(m.progress*100)+"%";
-}
-});
-let text=result.data.text;
-el("address").value=text;
-let lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
-if(lines.length)el("name").value=lines[0];
-el("status").innerText="Scan complete. Details check करें।";
-}catch(e){
-el("status").innerText="Scan failed. Internet check करें।";
-}
-}
-
-function saveRecord(){
-let r={Date:new Date().toLocaleDateString("en-IN")};
-fields.forEach(id=>r[id]=el(id).value);
-if(!r.name&&!r.idnumber){alert("Name या ID Number भरें");return;}
-records.push(r);
-localStorage.setItem("haweliRecords",JSON.stringify(records));
-alert("Record Saved Successfully");
-showRecords();
-}
-
-function exportExcel(){
-if(!records.length){alert("No records found");return;}
-let keys=["Date",...fields];
-let csv="\uFEFF"+[
-keys.join(","),
-...records.map(r=>keys.map(k=>'"'+String(r[k]||"").replace(/"/g,'""')+'"').join(","))
-].join("\n");
-let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
-let url=URL.createObjectURL(blob);
-let a=document.createElement("a");
-a.href=url;
-a.download="Haweli_ID_Records.csv";
-a.click();
-URL.revokeObjectURL(url);
-}
-
-function showRecords(){
-let box=el("records");
-box.innerHTML="";
-box.innerHTML="<h3>Total Records: "+records.length+"</h3>";
-records.forEach((r,i)=>{
-let p=document.createElement("p");
-p.textContent=(i+1)+". "+r.name+" | "+r.phone;
-box.appendChild(p);
-});
-}
-showRecords();
-</script>
-</body>
-</html>
+const STORE='haweli_guest_records_v3';let records=[];let editId=null;
+try{records=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){records=[]}
+function showTab(t){['form','scan','records'].forEach(x=>{document.getElementById(x+'Section').classList.toggle('hide',x!==t);document.getElementById(x+'Tab').classList.toggle('active',x===t)});if(t==='records')renderRecords()}
+function val(id){return Number(document.getElementById(id).value)||0}function money(n){return '₹'+Number(n||0).toFixed(2)}
+function calc(){let booking=val('booking'),advance=val('advance'),food=val('food'),other=val('other'),received=val('received');document.getElementById('roomBalance').value=(booking-advance).toFixed(2);let grand=booking+food+other,due=grand-received;document.getElementById('grand').value=grand.toFixed(2);document.getElementById('due').value=due.toFixed(2);document.getElementById('grandDisplay').textContent=money(grand);document.getElementById('dueDisplay').textContent=money(due)}
+['booking','advance','food','other','received'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+function getFields(){let o={};document.querySelectorAll('[data-key]').forEach(e=>o[e.dataset.key]=(e.value||'').trim());return o}
+function setFields(d){document.querySelectorAll('[data-key]').forEach(e=>e.value=d[e.dataset.key]??'');calc()}
+function saveRecord(){let d=getFields();if(!d['Guest Name']&&!d['Mobile Number']&&!d['Room Number']){document.getElementById('formStatus').textContent='कृपया Guest Name, Mobile या Room Number में से कम से कम एक भरें।';return}d['Record ID']=editId||('HW'+Date.now());d['Saved At']=new Date().toISOString();if(editId){let i=records.findIndex(x=>x['Record ID']===editId);if(i>=0)records[i]=d}else records.unshift(d);localStorage.setItem(STORE,JSON.stringify(records));document.getElementById('formStatus').textContent=editId?'Record updated on this device.':'Guest record इस मोबाइल में सेव हो गया।';editId=null;clearForm(false)}
+function clearForm(clearStatus=true){document.querySelectorAll('[data-key]').forEach(e=>e.value='');editId=null;calc();if(clearStatus)document.getElementById('formStatus').textContent=''}
+function renderRecords(){let root=document.getElementById('recordsList');root.innerHTML='';if(!records.length){root.innerHTML='<div class="empty">अभी कोई रिकॉर्ड सेव नहीं है।</div>';return}records.forEach(r=>{let row=document.createElement('div');row.className='record';let info=document.createElement('div');let name=document.createElement('b');name.textContent=r['Guest Name']||'Guest';let sm=document.createElement('small');sm.textContent='Room: '+(r['Room Number']||'—')+' · Mobile: '+(r['Mobile Number']||'—')+' · Check-in: '+(r['Check-in']||'—')+' · Due: '+money(r['Final Due']);info.append(name,sm);let acts=document.createElement('div');acts.className='record-actions';let edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>{editId=r['Record ID'];setFields(r);showTab('form');document.getElementById('formStatus').textContent='Record edit mode';window.scrollTo(0,0)};let del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>{if(confirm('क्या यह record delete करना है?')){records=records.filter(x=>x['Record ID']!==r['Record ID']);localStorage.setItem(STORE,JSON.stringify(records));renderRecords()}};acts.append(edit,del);row.append(info,acts);root.append(row)})}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function exportCSV(){if(!records.length){alert('कोई record नहीं है');return}let cols=[...new Set(records.flatMap(r=>Object.keys(r)))];let csv='\uFEFF'+[cols.map(csvCell).join(','),...records.map(r=>cols.map(c=>csvCell(r[c])).join(','))].join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Haweli_Guest_Records.csv')}
+function exportJSON(){download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'Haweli_Guest_Backup.json')}
+function preview(input,img){document.getElementById(input).addEventListener('change',e=>{let f=e.target.files[0],im=document.getElementById(img);if(!f){im.style.display='none';return}im.src=URL.createObjectURL(f);im.style.display='block'})}preview('idPhoto','idPreview');preview('regPhoto','regPreview');
+async function runOCR(fileId,outId,statusId){let f=document.getElementById(fileId).files[0],s=document.getElementById(statusId),out=document.getElementById(outId);if(!f){s.textContent='पहले ID/Register की फोटो चुनें।';return}if(!window.Tesseract){s.textContent='OCR library load नहीं हुई। Internet चालू करके page refresh करें।';return}s.textContent='फोटो पढ़ी जा रही है… कृपया प्रतीक्षा करें।';out.value='';try{let result=await Tesseract.recognize(f,'eng+hin',{logger:m=>{if(m.status==='recognizing text')s.textContent='Reading… '+Math.round((m.progress||0)*100)+'%'}});out.value=result.data.text||'';s.textContent='Scan पूरा। जानकारी जाँचकर ही form में भरें। फोटो/OCR text सेव नहीं किया जाता।'}catch(e){s.textContent='Scan नहीं हो पाया। साफ और सीधी फोटो से दोबारा कोशिश करें।'}}
+function clearScan(file,img,txt,status){document.getElementById(file).value='';document.getElementById(img).removeAttribute('src');document.getElementById(img).style.display='none';document.getElementById(txt).value='';document.getElementById(status).textContent=''}
+function copyIdSuggestions(){let t=document.getElementById('idOCR').value;if(!t.trim()){alert('पहले ID Scan करें');return}let lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean),all=t.replace(/\s+/g,' ');const put=(key,value)=>{let el=document.querySelector('[data-key="'+key+'"]');if(el&&value&&!el.value)el.value=value};let name=lines.find(x=>/^[A-Za-z][A-Za-z .]{3,}$/.test(x)&&!/government|india|unique|authority|male|female|dob|date of birth/i.test(x));put('Guest Name',name||'');if(/aadhaar|आधार|uidai/i.test(t)){put('ID Type','Aadhaar');let m=all.match(/(?:\d[ -]?){12}/);if(m)put('ID Number',m[0].replace(/\D/g,'').slice(-4))}else if(/permanent account number|income tax department|\b[A-Z]{5}[0-9]{4}[A-Z]\b/i.test(t)){put('ID Type','PAN');let m=all.match(/[A-Z]{5}[0-9]{4}[A-Z]/i);if(m)put('ID Number',m[0].toUpperCase())}else if(/voter|election commission|निर्वाचन/i.test(t))put('ID Type','Voter ID');else if(/driving licence|driving license|परिवहन/i.test(t))put('ID Type','Driving Licence');else if(/passport|पासपोर्ट/i.test(t))put('ID Type','Passport');let mobile=all.match(/(?:\+91[- ]?)?[6-9]\d{9}\b/);put('Mobile Number',mobile?mobile[0].replace(/\D/g,'').slice(-10):'');let dob=all.match(/(?:DOB|Date of Birth|जन्म तिथि|जन्मतिथि)\s*[:.-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{4})/i);if(dob){let a=dob[1].split(/[\/-]/);put('Date of Birth',a[2]+'-'+a[1].padStart(2,'0')+'-'+a[0].padStart(2,'0'))}if(/\bmale\b|पुरुष/i.test(t))put('Gender','Male');else if(/\bfemale\b|महिला/i.test(t))put('Gender','Female');showTab('form');document.getElementById('formStatus').textContent='OCR से मिली संभावित जानकारी भरी गई है। हर field को ID से मिलाकर जाँचें; गलत जानकारी manually सुधारें। Aadhaar में केवल आखिरी 4 अंक रखे गए हैं।'}
+calc();
+</script></body></html>
