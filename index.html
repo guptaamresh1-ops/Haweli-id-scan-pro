@@ -1,2 +1,146 @@
-Haweli ID Scan Pro
-Welcome to Haweli ID Scan App
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haweli ID Scan Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+body{font-family:Arial;background:#f1f4f2;margin:0;padding:15px}
+header{background:#174b37;color:white;text-align:center;padding:20px;border-radius:12px}
+.card{background:white;padding:15px;margin-top:15px;border-radius:12px}
+input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#176b50;color:white;border:0;font-weight:bold}
+img{max-width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>HAWELI ID SCAN PRO</h2>
+Pure Veg Restaurant & Guest House
+</header>
+
+<div class="card">
+<h3>1. ID Scanner</h3>
+<input type="file" id="photo" accept="image/*" capture="environment">
+<img id="preview" hidden>
+<button onclick="scanID()">SCAN ID</button>
+<p id="status">ID फोटो चुनें</p>
+</div>
+
+<div class="card">
+<h3>2. Customer Details</h3>
+<input id="name" placeholder="Customer Name">
+<input id="idtype" placeholder="ID Type">
+<input id="idnumber" placeholder="ID Number">
+<input id="dob" placeholder="Date of Birth">
+<input id="gender" placeholder="Gender">
+<input id="phone" placeholder="Mobile Number">
+<textarea id="address" placeholder="Full Address"></textarea>
+</div>
+
+<div class="card">
+<h3>3. Booking Details</h3>
+<input id="booking" type="number" placeholder="Booking Price">
+<input id="advance" type="number" placeholder="Advance">
+<input id="balance" placeholder="Balance" readonly>
+<input id="fooding" type="number" placeholder="Fooding Bill">
+<input id="total" placeholder="Grand Total" readonly>
+<button onclick="saveRecord()">SAVE RECORD</button>
+</div>
+
+<div class="card">
+<h3>4. Excel Records</h3>
+<button onclick="exportExcel()">DOWNLOAD EXCEL</button>
+<button onclick="showRecords()">VIEW RECORDS</button>
+<div id="records"></div>
+</div>
+
+<script>
+const fields=["name","idtype","idnumber","dob","gender","phone","address","booking","advance","balance","fooding","total"];
+let records=JSON.parse(localStorage.getItem("haweliRecords")||"[]");
+const el=id=>document.getElementById(id);
+
+el("photo").addEventListener("change",()=>{
+let f=el("photo").files[0];
+if(f){
+el("preview").src=URL.createObjectURL(f);
+el("preview").hidden=false;
+}
+});
+
+["booking","advance","fooding"].forEach(id=>{
+el(id).addEventListener("input",calculate);
+});
+
+function calculate(){
+let b=Number(el("booking").value)||0;
+let a=Number(el("advance").value)||0;
+let f=Number(el("fooding").value)||0;
+el("balance").value=b-a;
+el("total").value=b+f;
+}
+
+async function scanID(){
+let file=el("photo").files[0];
+if(!file){alert("पहले ID फोटो चुनें");return;}
+el("status").innerText="Scanning...";
+try{
+let result=await Tesseract.recognize(file,"eng",{
+logger:m=>{
+if(m.status==="recognizing text")
+el("status").innerText="Scanning "+Math.round(m.progress*100)+"%";
+}
+});
+let text=result.data.text;
+el("address").value=text;
+let lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
+if(lines.length)el("name").value=lines[0];
+el("status").innerText="Scan complete. Details check करें।";
+}catch(e){
+el("status").innerText="Scan failed. Internet check करें।";
+}
+}
+
+function saveRecord(){
+let r={Date:new Date().toLocaleDateString("en-IN")};
+fields.forEach(id=>r[id]=el(id).value);
+if(!r.name&&!r.idnumber){alert("Name या ID Number भरें");return;}
+records.push(r);
+localStorage.setItem("haweliRecords",JSON.stringify(records));
+alert("Record Saved Successfully");
+showRecords();
+}
+
+function exportExcel(){
+if(!records.length){alert("No records found");return;}
+let keys=["Date",...fields];
+let csv="\uFEFF"+[
+keys.join(","),
+...records.map(r=>keys.map(k=>'"'+String(r[k]||"").replace(/"/g,'""')+'"').join(","))
+].join("\n");
+let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="Haweli_ID_Records.csv";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function showRecords(){
+let box=el("records");
+box.innerHTML="";
+box.innerHTML="<h3>Total Records: "+records.length+"</h3>";
+records.forEach((r,i)=>{
+let p=document.createElement("p");
+p.textContent=(i+1)+". "+r.name+" | "+r.phone;
+box.appendChild(p);
+});
+}
+showRecords();
+</script>
+</body>
+</html>
