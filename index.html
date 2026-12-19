@@ -2,7 +2,15 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#145b46"><title>Haweli ID Scan Pro</title>
+<meta name="theme-color" content="#145b46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Haweli ID Scan Pro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Haweli ID Scan Pro</title>
 <style>
 :root{--green:#145b46;--green2:#1d765b;--bg:#f2f6f3;--ink:#17231e;--muted:#66736c;--line:#dce6df;--white:#fff;--red:#a33333}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial, sans-serif;color:var(--ink);font-size:16px}header{background:linear-gradient(130deg,var(--green),#23795d);color:white;padding:22px 16px 18px}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.9}main{max-width:850px;margin:auto;padding:13px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:3px 0 13px}.tabs button{background:#e2ebe5;color:var(--green);padding:12px 5px;font-size:14px}.tabs button.active{background:var(--green);color:white}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 9px #183c2910}.card h2{font-size:19px;margin:0 0 14px}.hint{font-size:13px;line-height:1.5;color:var(--muted);margin:-5px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:600;color:#52615a;margin:0 0 6px}input,select,textarea{width:100%;min-width:0;border:1px solid #cbd8cf;border-radius:10px;padding:13px 12px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:2px solid #b8d6c7;border-color:var(--green)}input[type=file]{padding:11px;font-size:14px}button{border:0;border-radius:10px;background:var(--green);color:white;padding:13px 15px;font-size:15px;font-weight:700;cursor:pointer}button.secondary{background:#e7efe9;color:var(--green)}button.danger{background:#a33333}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.status{font-size:13px;color:var(--green);margin-top:9px;min-height:18px;line-height:1.4}.hide{display:none!important}.preview{display:none;max-width:100%;max-height:210px;margin-top:10px;border-radius:10px}.calc{background:#f0f7f2;border:1px solid #d6e8dc;border-radius:12px;padding:12px;margin-top:12px}.calcrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.calcrow strong{font-variant-numeric:tabular-nums}.record{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.record small{display:block;color:var(--muted);margin-top:4px;line-height:1.4}.record-actions{display:flex;gap:6px;flex-shrink:0}.record-actions button{padding:8px 10px;font-size:12px}.empty{color:var(--muted);font-size:14px;padding:14px 0}.privacy{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.pill{display:inline-block;background:#e8f3ec;color:var(--green);border-radius:30px;padding:4px 9px;font-size:11px;font-weight:bold}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:14px}.tabs button{font-size:12px}.record{align-items:flex-start}.record-actions{flex-direction:column}}
@@ -10,6 +18,7 @@
 <body>
 <header><h1>HAWELI ID SCAN PRO</h1><p>Guest Register • ID Scan • Room Booking • Payment • Excel Records</p></header>
 <main>
+<div class="actions" style="padding:0 0 8px"><button id="installAppBtn" class="secondary" style="display:none;width:100%">Install Haweli App</button></div>
 <nav class="tabs"><button id="formTab" class="active" onclick="showTab('form')">Guest Entry</button><button id="scanTab" onclick="showTab('scan')">ID / Register Scan</button><button id="recordsTab" onclick="showTab('records')">Saved Records</button></nav>
 <section id="formSection">
 <div class="card"><h2>1. Guest Details</h2><div class="grid" id="guestFields">
@@ -91,4 +100,11 @@ async function runOCR(fileId,outId,statusId){
 function clearScan(file,img,txt,status){document.getElementById(file).value='';document.getElementById(img).removeAttribute('src');document.getElementById(img).style.display='none';document.getElementById(txt).value='';document.getElementById(status).textContent=''}
 function copyIdSuggestions(){let t=document.getElementById('idOCR').value;if(!t.trim()){alert('पहले ID Scan करें');return}let lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean),all=t.replace(/\s+/g,' ');const put=(key,value)=>{let el=document.querySelector('[data-key="'+key+'"]');if(el&&value&&!el.value)el.value=value};let name=lines.find(x=>/^[A-Za-z][A-Za-z .]{3,}$/.test(x)&&!/government|india|unique|authority|male|female|dob|date of birth/i.test(x));put('Guest Name',name||'');if(/aadhaar|आधार|uidai/i.test(t)){put('ID Type','Aadhaar');let m=all.match(/(?:\d[ -]?){12}/);if(m)put('ID Number',m[0].replace(/\D/g,'').slice(-4))}else if(/permanent account number|income tax department|\b[A-Z]{5}[0-9]{4}[A-Z]\b/i.test(t)){put('ID Type','PAN');let m=all.match(/[A-Z]{5}[0-9]{4}[A-Z]/i);if(m)put('ID Number',m[0].toUpperCase())}else if(/voter|election commission|निर्वाचन/i.test(t))put('ID Type','Voter ID');else if(/driving licence|driving license|परिवहन/i.test(t))put('ID Type','Driving Licence');else if(/passport|पासपोर्ट/i.test(t))put('ID Type','Passport');let mobile=all.match(/(?:\+91[- ]?)?[6-9]\d{9}\b/);put('Mobile Number',mobile?mobile[0].replace(/\D/g,'').slice(-10):'');let dob=all.match(/(?:DOB|Date of Birth|जन्म तिथि|जन्मतिथि)\s*[:.-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{4})/i);if(dob){let a=dob[1].split(/[\/-]/);put('Date of Birth',a[2]+'-'+a[1].padStart(2,'0')+'-'+a[0].padStart(2,'0'))}if(/\bmale\b|पुरुष/i.test(t))put('Gender','Male');else if(/\bfemale\b|महिला/i.test(t))put('Gender','Female');showTab('form');document.getElementById('formStatus').textContent='OCR से मिली संभावित जानकारी भरी गई है। हर field को ID से मिलाकर जाँचें; गलत जानकारी manually सुधारें। Aadhaar में केवल आखिरी 4 अंक रखे गए हैं।'}
 calc();
+// Installable Android PWA support
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById('installAppBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.style.display='block'});
+installBtn.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('Chrome menu (⋮) खोलें और Add to Home screen / Install app चुनें।');return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installBtn.style.display='none'});
+window.addEventListener('appinstalled',()=>{installBtn.style.display='none'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "MarketPro Trading Dashboard",
+  "short_name": "MarketPro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c1522",
+  "theme_color": "#101b2b",
+  "description": "MCX, NSE and NIFTY market dashboard demo"
+}
