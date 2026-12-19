@@ -62,7 +62,32 @@ function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function dow
 function exportCSV(){if(!records.length){alert('कोई record नहीं है');return}let cols=[...new Set(records.flatMap(r=>Object.keys(r)))];let csv='\uFEFF'+[cols.map(csvCell).join(','),...records.map(r=>cols.map(c=>csvCell(r[c])).join(','))].join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Haweli_Guest_Records.csv')}
 function exportJSON(){download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'Haweli_Guest_Backup.json')}
 function preview(input,img){document.getElementById(input).addEventListener('change',e=>{let f=e.target.files[0],im=document.getElementById(img);if(!f){im.style.display='none';return}im.src=URL.createObjectURL(f);im.style.display='block'})}preview('idPhoto','idPreview');preview('regPhoto','regPreview');
-async function runOCR(fileId,outId,statusId){let f=document.getElementById(fileId).files[0],s=document.getElementById(statusId),out=document.getElementById(outId);if(!f){s.textContent='पहले ID/Register की फोटो चुनें।';return}if(!window.Tesseract){s.textContent='OCR library load नहीं हुई। Internet चालू करके page refresh करें।';return}s.textContent='फोटो पढ़ी जा रही है… कृपया प्रतीक्षा करें।';out.value='';try{let result=await Tesseract.recognize(f,'eng+hin',{logger:m=>{if(m.status==='recognizing text')s.textContent='Reading… '+Math.round((m.progress||0)*100)+'%'}});out.value=result.data.text||'';s.textContent='Scan पूरा। जानकारी जाँचकर ही form में भरें। फोटो/OCR text सेव नहीं किया जाता।'}catch(e){s.textContent='Scan नहीं हो पाया। साफ और सीधी फोटो से दोबारा कोशिश करें।'}}
+async function runOCR(fileId,outId,statusId){
+ let f=document.getElementById(fileId).files[0],s=document.getElementById(statusId),out=document.getElementById(outId);
+ if(!f){s.textContent='पहले ID/Register की फोटो चुनें।';return}
+ if(!window.Tesseract){s.textContent='OCR library load नहीं हुई। Internet चालू करके page refresh करें।';return}
+ s.textContent='फोटो को सीधा और साफ करके Hindi + English पढ़ा जा रहा है…';out.value='';
+ try{
+  const bmp=await createImageBitmap(f); let best=null;
+  // Try all four orientations. This helps when a phone saves the ID sideways.
+  for(const angle of [0,90,180,270]){
+   s.textContent='फोटो का angle जाँचा जा रहा है… '+angle+'°';
+   const swap=angle===90||angle===270, scale=Math.min(2.2,2200/Math.max(bmp.width,bmp.height));
+   const w=Math.round((swap?bmp.height:bmp.width)*scale),h=Math.round((swap?bmp.width:bmp.height)*scale);
+   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+   ctx.save(); if(angle===90){ctx.translate(w,0);ctx.rotate(Math.PI/2)}else if(angle===180){ctx.translate(w,h);ctx.rotate(Math.PI)}else if(angle===270){ctx.translate(0,h);ctx.rotate(-Math.PI/2)}
+   const dw=Math.round(bmp.width*scale),dh=Math.round(bmp.height*scale);ctx.drawImage(bmp,0,0,dw,dh);ctx.restore();
+   const im=ctx.getImageData(0,0,w,h),d=im.data;
+   for(let i=0;i<d.length;i+=4){let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];g=Math.max(0,Math.min(255,(g-118)*1.35+128));d[i]=d[i+1]=d[i+2]=g;}
+   ctx.putImageData(im,0,0);
+   const result=await Tesseract.recognize(c,'eng+hin',{logger:m=>{if(m.status==='recognizing text')s.textContent='Hindi + English scan… '+Math.round((m.progress||0)*100)+'% (angle '+angle+'°)'}});
+   if(!best||((result.data.confidence||0)>(best.data.confidence||0)))best=result;
+  }
+  out.value=best?.data?.text||'';
+  s.textContent=out.value.trim()?'Scan पूरा हुआ। नाम/नंबर को ID से मिलाकर खुद जाँचें; OCR में गलती हो सकती है।':'पढ़ने योग्य text नहीं मिला। ID को सीधा, रोशनी में और पास से फोटो लें।';
+  bmp.close?.();
+ }catch(e){s.textContent='Scan नहीं हो पाया। Internet चालू रखें और ID की सीधी, साफ फोटो से दोबारा कोशिश करें।'}
+}
 function clearScan(file,img,txt,status){document.getElementById(file).value='';document.getElementById(img).removeAttribute('src');document.getElementById(img).style.display='none';document.getElementById(txt).value='';document.getElementById(status).textContent=''}
 function copyIdSuggestions(){let t=document.getElementById('idOCR').value;if(!t.trim()){alert('पहले ID Scan करें');return}let lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean),all=t.replace(/\s+/g,' ');const put=(key,value)=>{let el=document.querySelector('[data-key="'+key+'"]');if(el&&value&&!el.value)el.value=value};let name=lines.find(x=>/^[A-Za-z][A-Za-z .]{3,}$/.test(x)&&!/government|india|unique|authority|male|female|dob|date of birth/i.test(x));put('Guest Name',name||'');if(/aadhaar|आधार|uidai/i.test(t)){put('ID Type','Aadhaar');let m=all.match(/(?:\d[ -]?){12}/);if(m)put('ID Number',m[0].replace(/\D/g,'').slice(-4))}else if(/permanent account number|income tax department|\b[A-Z]{5}[0-9]{4}[A-Z]\b/i.test(t)){put('ID Type','PAN');let m=all.match(/[A-Z]{5}[0-9]{4}[A-Z]/i);if(m)put('ID Number',m[0].toUpperCase())}else if(/voter|election commission|निर्वाचन/i.test(t))put('ID Type','Voter ID');else if(/driving licence|driving license|परिवहन/i.test(t))put('ID Type','Driving Licence');else if(/passport|पासपोर्ट/i.test(t))put('ID Type','Passport');let mobile=all.match(/(?:\+91[- ]?)?[6-9]\d{9}\b/);put('Mobile Number',mobile?mobile[0].replace(/\D/g,'').slice(-10):'');let dob=all.match(/(?:DOB|Date of Birth|जन्म तिथि|जन्मतिथि)\s*[:.-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{4})/i);if(dob){let a=dob[1].split(/[\/-]/);put('Date of Birth',a[2]+'-'+a[1].padStart(2,'0')+'-'+a[0].padStart(2,'0'))}if(/\bmale\b|पुरुष/i.test(t))put('Gender','Male');else if(/\bfemale\b|महिला/i.test(t))put('Gender','Female');showTab('form');document.getElementById('formStatus').textContent='OCR से मिली संभावित जानकारी भरी गई है। हर field को ID से मिलाकर जाँचें; गलत जानकारी manually सुधारें। Aadhaar में केवल आखिरी 4 अंक रखे गए हैं।'}
 calc();
