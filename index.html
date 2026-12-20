@@ -56,7 +56,7 @@
 const STORE='haweli_guest_records_v3';let records=[];let editId=null;
 try{records=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){records=[]}
 const idTypeField=document.querySelector('[data-key="ID Type"]');
-function toggleOtherDocument(){document.getElementById('otherDocumentFields').classList.toggle('hide',idTypeField.value!=='Other Document')}
+function toggleOtherDocument(){const selected=(idTypeField.value||'').trim().toLowerCase();document.getElementById('otherDocumentFields').classList.toggle('hide',!['other','other document'].includes(selected))}
 idTypeField.addEventListener('change',toggleOtherDocument);toggleOtherDocument();
 function setupOtherDocPreview(inputId,imgId){document.getElementById(inputId).addEventListener('change',e=>{const f=e.target.files[0],im=document.getElementById(imgId);if(!f){im.style.display='none';return}im.src=URL.createObjectURL(f);im.style.display='block'})}
 setupOtherDocPreview('otherDocFront','otherDocFrontPreview');setupOtherDocPreview('otherDocBack','otherDocBackPreview');
